@@ -21,7 +21,7 @@ import {
     proto,
     prepareWAMessageMedia,
     downloadContentFromMessage
-} from '@whiskeysockets/baileys';
+} from 'baileys';
 
 const __filename = fileURLToPath(import.meta.url);
 
