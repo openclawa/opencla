@@ -153,44 +153,49 @@ cmd({
 //  Patterns and aliases are the same as the plugin repo.
 //  All replies are in English.
 // ============================================================
-import FormData from 'form-data';
 
-// Image upload method: first make a public URL of the photo,
-// then give that URL to the API. (Same working method as the
-// plugin repo: Uguu first, Catbox fallback.)
-async function uploadImageUrl(buffer, mimetype) {
-    const ext = (mimetype && mimetype.split('/')[1]) || 'jpg';
-    try {
-        const form = new FormData();
-        form.append('files[]', buffer, { filename: `image_${Date.now()}.${ext}`, contentType: mimetype || 'image/jpeg' });
-        const { data } = await axios.post('https://uguu.se/upload.php', form, { headers: form.getHeaders(), timeout: 60000 });
-        if (data && data.files && data.files[0] && data.files[0].url) return data.files[0].url;
-        throw new Error('upload failed');
-    } catch (_) {
-        const form = new FormData();
-        form.append('reqtype', 'fileupload');
-        form.append('fileToUpload', buffer, { filename: `image_${Date.now()}.${ext}`, contentType: mimetype || 'image/jpeg' });
-        const { data } = await axios.post('https://catbox.moe/user/api.php', form, { headers: form.getHeaders(), timeout: 60000 });
-        if (typeof data === 'string' && data.startsWith('http')) return data.trim();
-        throw new Error('upload failed');
-    }
-}
-
-async function quotedImageUrl(m, q) {
-    if (q && /^https?:\/\//i.test(q.trim())) return q.trim();
-    const target = (m && m.quoted) ? m.quoted : m;
-    const mime = (target && (target.msg || target).mimetype) || '';
-    if (!/image/.test(mime) || !target.download) return null;
-    const buffer = await target.download();
-    if (!buffer) return null;
-    return uploadImageUrl(buffer, mime);
-}
 
 async function callApi(api, param, value) {
     let lastErr = null;
     for (let attempt = 1; attempt <= 2; attempt++) {
         try {
             const { data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(value), { timeout: 90000 });
+            if (data && data.ok) return data;
+            lastErr = new Error((data && data.error) || 'API failed');
+        } catch (e) { lastErr = e; }
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
+    }
+    throw lastErr || new Error('API failed');
+}
+
+// Photo wali commands: pehle photo ki URL banti hai, phir
+// wohi URL hamari API ko jati hai. Photo hamari API ko bhejte
+// hain, API khud us ki URL bana kar aage HD / Remove BG /
+// OCR karti hai. URL diya ho to seedha wohi URL jata hai.
+async function getPhoto(m, q) {
+    if (q && /^https?:\/\//i.test(q.trim())) return { url: q.trim() };
+    const target = (m && m.quoted) ? m.quoted : m;
+    const mime = (target && (target.msg || target).mimetype) || '';
+    if (!/image/.test(mime) || !target.download) return null;
+    const buffer = await target.download();
+    if (!buffer) return null;
+    return { buffer, mime };
+}
+
+async function callPhotoApi(api, photo) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+            let data;
+            if (photo.url) {
+                const param = api === 'ocr' ? 'q' : 'url';
+                ({ data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(photo.url), { timeout: 90000 }));
+            } else {
+                ({ data } = await axios.post(API_BASE + api, {
+                    image: photo.buffer.toString('base64'),
+                    mimetype: photo.mime || 'image/jpeg',
+                }, { timeout: 90000, maxBodyLength: Infinity, maxContentLength: Infinity }));
+            }
             if (data && data.ok) return data;
             lastErr = new Error((data && data.error) || 'API failed');
         } catch (e) { lastErr = e; }
@@ -220,9 +225,9 @@ cmd({
     filename: __filename,
 }, async (conn, mek, m, { from, q, reply }) => {
     try {
-        const imageUrl = await quotedImageUrl(m, q);
-        if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .ocr');
-        const data = await callApi('ocr', 'q', imageUrl);
+        const photo = await getPhoto(m, q);
+        if (!photo) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .ocr');
+        const data = await callPhotoApi('ocr', photo);
         const text = (data.text || data.title || '').trim();
         if (!text) return reply('❌ No text found in this image.');
         return reply(text);
@@ -345,9 +350,9 @@ for (const [pattern, alias] of [
         filename: __filename,
     }, async (conn, mek, m, { from, q, reply }) => {
         try {
-            const imageUrl = await quotedImageUrl(m, q);
-            if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .' + pattern);
-            const data = await callApi('removebg', 'url', imageUrl);
+            const photo = await getPhoto(m, q);
+            if (!photo) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .' + pattern);
+            const data = await callPhotoApi('removebg', photo);
             await sendDownloadImage(conn, from, mek, data.download, '🎨 *Background Removed*\n\n> *Powered By ERFAN-MD*');
         } catch (e) {
             console.error(pattern + ' error:', e.message);
@@ -367,9 +372,9 @@ cmd({
     filename: __filename,
 }, async (conn, mek, m, { from, q, reply }) => {
     try {
-        const imageUrl = await quotedImageUrl(m, q);
-        if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .remini');
-        const data = await callApi('hdimage', 'url', imageUrl);
+        const photo = await getPhoto(m, q);
+        if (!photo) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .remini');
+        const data = await callPhotoApi('hdimage', photo);
         await sendDownloadImage(conn, from, mek, data.download, '*✅ Photo Enhanced to HD Quality!*\n> *🚀 Powered by ERFAN-MD*');
     } catch (e) {
         console.error('remini error:', e.message);
