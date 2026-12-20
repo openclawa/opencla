@@ -255,50 +255,50 @@ cmd({
 
 // ---- Logo Maker + logo styles (patterns/aliases from plugin repo) ----
 const LOGO_STYLES = [
-    ['advglow', ['advancedglow', 'glow1'], 'glitch'],
-    ['amongus', ['amongustext', 'among'], 'cartoon-graffiti'],
-    ['bplogo', ['blackpinklogo', 'bp'], 'blackpink'],
-    ['bpstyle', ['blackpinkstyle', 'bpstyle1'], 'blackpink'],
-    ['cartoonstyle', ['cartoontxt'], 'cartoon-graffiti'],
-    ['deletetxt', ['deletingtext', 'deltext'], 'glitch'],
-    ['clouds', ['effectclouds', 'cloudtxt'], 'foggy-glass'],
-    ['flag3d', ['flag3dtext', '3dflag'], 'typography'],
-    ['freecreate', ['freecreate1', 'fc'], 'write-graffiti'],
-    ['galaxy', ['galaxystyle', 'galaxytxt'], 'wolf-galaxy'],
-    ['galaxywp', ['galaxywallpaper', 'gwp'], 'wolf-galaxy'],
-    ['glitch', ['glitchtext', 'glitchtxt'], 'glitch'],
-    ['glow', ['glowingtext', 'glowtxt'], 'glitch'],
-    ['gradient', ['gradienttext', 'gradtxt'], 'typography'],
-    ['lightfx', ['lighteffects', 'lighteffect'], 'glitch'],
-    ['logomaker', ['logomk', 'mklogo'], 'blackpink'],
-    ['luxurygold', ['gold', 'goldtxt'], 'typography'],
-    ['neon', ['makingneon', 'neontxt'], 'glitch'],
-    ['papercut', ['papercutstyle', 'pcut'], 'painting'],
-    ['pixelglitch', ['pixel', 'pglitch'], 'pixel-glitch'],
-    ['royal', ['royaltext', 'royaltxt'], 'typography'],
-    ['sand', ['sandsummer', 'sandtxt'], 'pavement'],
-    ['typography', ['typographytext', 'typo'], 'typography'],
-    ['beach', ['summerbeach', 'beachtxt'], 'painting'],
-    ['underwater', ['underwatertext', 'uwtxt'], 'wetglass'],
-    ['watercolor', ['watercolortext', 'wctxt'], 'painting'],
-    ['write', ['writetext', 'writetxt'], 'write-graffiti'],
+    ['advglow', ['advancedglow', 'glow1'], 'glitch', 'Advanced glow text effect', '✨', 'Advanced Glow'],
+    ['amongus', ['amongustext', 'among'], 'cartoon-graffiti', 'Among Us style text', '🎮', 'Among Us'],
+    ['bplogo', ['blackpinklogo', 'bp'], 'blackpink', 'Blackpink logo style', '🖤', 'Blackpink Logo'],
+    ['bpstyle', ['blackpinkstyle', 'bpstyle1'], 'blackpink', 'Blackpink text style', '💗', 'Blackpink Style'],
+    ['cartoonstyle', ['cartoontxt'], 'cartoon-graffiti', 'Cartoon text style', '🎨', 'Cartoon'],
+    ['deletetxt', ['deletingtext', 'deltext'], 'glitch', 'Deleting text effect', '💫', 'Deleting Text'],
+    ['clouds', ['effectclouds', 'cloudtxt'], 'foggy-glass', 'Clouds text effect', '☁️', 'Clouds Effect'],
+    ['flag3d', ['flag3dtext', '3dflag'], 'typography', 'Flag 3D text effect', '🚩', 'Flag 3D'],
+    ['freecreate', ['freecreate1', 'fc'], 'write-graffiti', 'Free create text effect', '🎯', 'Free Create'],
+    ['galaxy', ['galaxystyle', 'galaxytxt'], 'wolf-galaxy', 'Galaxy text style', '🌌', 'Galaxy'],
+    ['galaxywp', ['galaxywallpaper', 'gwp'], 'wolf-galaxy', 'Galaxy wallpaper text', '🌠', 'Galaxy Wallpaper'],
+    ['glitch', ['glitchtext', 'glitchtxt'], 'glitch', 'Glitch text effect', '⚡', 'Glitch'],
+    ['glow', ['glowingtext', 'glowtxt'], 'glitch', 'Glowing text effect', '🌟', 'Glowing Text'],
+    ['gradient', ['gradienttext', 'gradtxt'], 'typography', 'Gradient text effect', '🌈', 'Gradient Text'],
+    ['lightfx', ['lighteffects', 'lighteffect'], 'glitch', 'Light effects text', '💡', 'Light Effects'],
+    ['logomaker', ['logomk', 'mklogo'], 'blackpink', 'Logo maker text', '🔱', 'Logo Maker'],
+    ['luxurygold', ['gold', 'goldtxt'], 'typography', 'Luxury gold text', '👑', 'Luxury Gold'],
+    ['neon', ['makingneon', 'neontxt'], 'glitch', 'Neon text effect', '💚', 'Neon'],
+    ['papercut', ['papercutstyle', 'pcut'], 'painting', 'Paper cut text style', '✂️', 'Paper Cut'],
+    ['pixelglitch', ['pixel', 'pglitch'], 'pixel-glitch', 'Pixel glitch text effect', '👾', 'Pixel Glitch'],
+    ['royal', ['royaltext', 'royaltxt'], 'typography', 'Royal text style', '🤴', 'Royal Text'],
+    ['sand', ['sandsummer', 'sandtxt'], 'pavement', 'Sand summer text effect', '🏖️', 'Sand Summer'],
+    ['typography', ['typographytext', 'typo'], 'typography', 'Typography text effect', '📝', 'Typography'],
+    ['beach', ['summerbeach', 'beachtxt'], 'painting', 'Summer beach text effect', '🌊', 'Summer Beach'],
+    ['underwater', ['underwatertext', 'uwtxt'], 'wetglass', 'Underwater text effect', '🐠', 'Underwater'],
+    ['watercolor', ['watercolortext', 'wctxt'], 'painting', 'Watercolor text effect', '🎨', 'Watercolor'],
+    ['write', ['writetext', 'writetxt'], 'write-graffiti', 'Write text effect', '✍️', 'Write Text'],
 ];
 
-for (const [pattern, alias, style] of LOGO_STYLES) {
+for (const [pattern, alias, style, desc, react, styleName] of LOGO_STYLES) {
     cmd({
         pattern,
         alias,
-        desc: 'Logo maker',
-        category: 'maker',
-        react: '🎨',
+        desc,
+        category: ' ̶ͨ ̶ͧ ̶ͭ ̶ͤ➸⃝ 𝙇𝙊𝙂𝙊 𝙉𝘼𝙈𝙀 ',
+        react,
         use: '.' + pattern + ' <text>',
         filename: __filename,
     }, async (conn, mek, m, { from, q, reply }) => {
         const text = (q || '').trim();
-        if (!text) return reply('🎨 *Usage:* .' + pattern + ' <text>\n*Example:* .' + pattern + ' ERFAN');
+        if (!text) return reply('*' + react + ' ' + styleName + '*\n\n*Usage:* .' + pattern + ' <text>\n*Example:* .' + pattern + ' ERFAN-MD');
         try {
             const data = await callApi('logo', 'q', style + '|' + text);
-            await sendDownloadImage(conn, from, mek, data.download, '🎨 *' + text + '*\n\n> *Powered By ERFAN-MD*');
+            await sendDownloadImage(conn, from, mek, data.download, '*✅ Generated!*\n📝 *Text:* ' + text + '\n🎨 *Style:* ' + styleName);
         } catch (e) {
             console.error(pattern + ' error:', e.message);
             return reply('❌ Failed to make logo. Please try again later.');
