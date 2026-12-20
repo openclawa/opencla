@@ -232,7 +232,7 @@ async (conn, mek, m, { from, quoted, body, isCmd, command, args, q, isGroup, sen
 ◉ ⏱️ ${toSmallCaps('Runtime')}: ${runtime(process.uptime())}
 ◉ 📦 ${toSmallCaps('Prefix')}: ${PREFIX}
 ◉ ⚙️ ${toSmallCaps('Mode')}: ${MODE}
-◉ 🏷️ ${toSmallCaps('Version')}: ${VERSION}
+◉ 🏷️ ${toSmallCaps('Version')}: 80.0.1
 ${menuSections}
 
 > ${DESCRIPTION || ''}`;
