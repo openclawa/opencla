@@ -421,3 +421,43 @@ cmd({
         return reply('❌ Failed to fetch image. Please try again later.');
     }
 });
+
+// ---- Dessert: random dessert picture ----
+cmd({
+    pattern: 'dessert',
+    alias: ['pies', 'pie'],
+    desc: 'Random dessert image',
+    category: 'image',
+    react: '🍰',
+    use: '.dessert',
+    filename: __filename,
+}, async (conn, mek, m, { from, reply }) => {
+    try {
+        const data = await callApi('dessert', 'q', 'random');
+        await sendDownloadImage(conn, from, mek, data.download, '🍰 *' + (data.title || 'Dessert') + '*\n\n> *Powered By ERFAN-MD*');
+    } catch (e) {
+        console.error('dessert error:', e.message);
+        return reply('❌ Failed to fetch image. Please try again later.');
+    }
+});
+
+// ---- Sora Image: AI image from prompt ----
+cmd({
+    pattern: 'sora',
+    alias: ['soraimage', 'soraimg'],
+    desc: 'Generate AI image with Sora',
+    category: 'image',
+    react: '🎨',
+    use: '.sora <prompt>',
+    filename: __filename,
+}, async (conn, mek, m, { from, q, reply }) => {
+    const prompt = (q || '').trim();
+    if (!prompt) return reply('🎨 *Usage:* .sora <prompt>\n*Example:* .sora a cat playing football');
+    try {
+        const data = await callApi('sora', 'q', prompt);
+        await sendDownloadImage(conn, from, mek, data.download, '🎨 *' + prompt + '*\n\n> *Powered By ERFAN-MD*');
+    } catch (e) {
+        console.error('sora error:', e.message);
+        return reply('❌ Failed to generate image. Please try again later.');
+    }
+});
