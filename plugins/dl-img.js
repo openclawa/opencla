@@ -5,6 +5,7 @@
 // .pinimage <query>   -> Pinterest images
 // .ximage <query>     -> X/Twitter images
 // .igimage <query>    -> Instagram images
+// .ocr .couplepp .logomaker .iphonechat .removebg .remini
 import { fileURLToPath } from 'url';
 import axios from 'axios';
 import { cmd } from '../command.js';
@@ -144,3 +145,234 @@ cmd({
     use: '.igimage <query>',
     filename: __filename,
 }, makeHandler('igimage', '🖼️ *Usage:* .igimage <query>\n*Example:* .igimage food'));
+
+// ============================================================
+//  Tools image commands (same file)
+//  .ocr .couplepp .logomaker (+ logo styles) .iphonechat
+//  .removebg .remini
+//  Patterns and aliases are the same as the plugin repo.
+//  All replies are in English.
+// ============================================================
+import FormData from 'form-data';
+
+// Image upload method: first make a public URL of the photo,
+// then give that URL to the API. (Same working method as the
+// plugin repo: Uguu first, Catbox fallback.)
+async function uploadImageUrl(buffer, mimetype) {
+    const ext = (mimetype && mimetype.split('/')[1]) || 'jpg';
+    try {
+        const form = new FormData();
+        form.append('files[]', buffer, { filename: `image_${Date.now()}.${ext}`, contentType: mimetype || 'image/jpeg' });
+        const { data } = await axios.post('https://uguu.se/upload.php', form, { headers: form.getHeaders(), timeout: 60000 });
+        if (data && data.files && data.files[0] && data.files[0].url) return data.files[0].url;
+        throw new Error('upload failed');
+    } catch (_) {
+        const form = new FormData();
+        form.append('reqtype', 'fileupload');
+        form.append('fileToUpload', buffer, { filename: `image_${Date.now()}.${ext}`, contentType: mimetype || 'image/jpeg' });
+        const { data } = await axios.post('https://catbox.moe/user/api.php', form, { headers: form.getHeaders(), timeout: 60000 });
+        if (typeof data === 'string' && data.startsWith('http')) return data.trim();
+        throw new Error('upload failed');
+    }
+}
+
+async function quotedImageUrl(m, q) {
+    if (q && /^https?:\/\//i.test(q.trim())) return q.trim();
+    const target = (m && m.quoted) ? m.quoted : m;
+    const mime = (target && (target.msg || target).mimetype) || '';
+    if (!/image/.test(mime) || !target.download) return null;
+    const buffer = await target.download();
+    if (!buffer) return null;
+    return uploadImageUrl(buffer, mime);
+}
+
+async function callApi(api, param, value) {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
+        try {
+            const { data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(value), { timeout: 90000 });
+            if (data && data.ok) return data;
+            lastErr = new Error((data && data.error) || 'API failed');
+        } catch (e) { lastErr = e; }
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 2000));
+    }
+    throw lastErr || new Error('API failed');
+}
+
+async function sendDownloadImage(conn, from, mek, download, caption) {
+    if (download && download.startsWith('data:')) {
+        const base64 = download.split(',')[1] || '';
+        await conn.sendMessage(from, { image: Buffer.from(base64, 'base64'), caption }, { quoted: mek });
+        return;
+    }
+    if (await sendOneImage(conn, from, mek, download, caption)) return;
+    throw new Error('send failed');
+}
+
+// ---- OCR: photo text only, no download URL ----
+cmd({
+    pattern: 'ocr',
+    alias: ['readtext', 'scantext'],
+    desc: 'Read text from an image',
+    category: 'tools',
+    react: '🔎',
+    use: '.ocr (reply to an image)',
+    filename: __filename,
+}, async (conn, mek, m, { from, q, reply }) => {
+    try {
+        const imageUrl = await quotedImageUrl(m, q);
+        if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .ocr');
+        const data = await callApi('ocr', 'q', imageUrl);
+        const text = (data.text || data.title || '').trim();
+        if (!text) return reply('❌ No text found in this image.');
+        return reply(text);
+    } catch (e) {
+        console.error('ocr error:', e.message);
+        return reply('❌ Failed to read text. Please try again later.');
+    }
+});
+
+// ---- Couple PP ----
+cmd({
+    pattern: 'couplepp',
+    alias: ['couple', 'cpp', 'ppcp', 'couplepic'],
+    desc: 'Get a male and female couple profile picture',
+    category: 'image',
+    react: '💑',
+    use: '.couplepp',
+    filename: __filename,
+}, async (conn, mek, m, { from, reply }) => {
+    try {
+        const data = await callApi('couplepp', 'q', 'random');
+        if (data.male) await sendDownloadImage(conn, from, mek, data.male, '👨 *Male Couple Profile Picture*');
+        if (data.female) await sendDownloadImage(conn, from, mek, data.female, '👩 *Female Couple Profile Picture*');
+        if (!data.male && !data.female) return reply('❌ No couple pictures found. Please try again later.');
+    } catch (e) {
+        console.error('couplepp error:', e.message);
+        return reply('❌ Failed to fetch couple pictures. Please try again later.');
+    }
+});
+
+// ---- Logo Maker + logo styles (patterns/aliases from plugin repo) ----
+const LOGO_STYLES = [
+    ['advglow', ['advancedglow', 'glow1'], 'glitch'],
+    ['amongus', ['amongustext', 'among'], 'cartoon-graffiti'],
+    ['bplogo', ['blackpinklogo', 'bp'], 'blackpink'],
+    ['bpstyle', ['blackpinkstyle', 'bpstyle1'], 'blackpink'],
+    ['cartoonstyle', ['cartoontxt'], 'cartoon-graffiti'],
+    ['deletetxt', ['deletingtext', 'deltext'], 'glitch'],
+    ['clouds', ['effectclouds', 'cloudtxt'], 'foggy-glass'],
+    ['flag3d', ['flag3dtext', '3dflag'], 'typography'],
+    ['freecreate', ['freecreate1', 'fc'], 'write-graffiti'],
+    ['galaxy', ['galaxystyle', 'galaxytxt'], 'wolf-galaxy'],
+    ['galaxywp', ['galaxywallpaper', 'gwp'], 'wolf-galaxy'],
+    ['glitch', ['glitchtext', 'glitchtxt'], 'glitch'],
+    ['glow', ['glowingtext', 'glowtxt'], 'glitch'],
+    ['gradient', ['gradienttext', 'gradtxt'], 'typography'],
+    ['lightfx', ['lighteffects', 'lighteffect'], 'glitch'],
+    ['logomaker', ['logomk', 'mklogo'], 'blackpink'],
+    ['luxurygold', ['gold', 'goldtxt'], 'typography'],
+    ['neon', ['makingneon', 'neontxt'], 'glitch'],
+    ['papercut', ['papercutstyle', 'pcut'], 'painting'],
+    ['pixelglitch', ['pixel', 'pglitch'], 'pixel-glitch'],
+    ['royal', ['royaltext', 'royaltxt'], 'typography'],
+    ['sand', ['sandsummer', 'sandtxt'], 'pavement'],
+    ['typography', ['typographytext', 'typo'], 'typography'],
+    ['beach', ['summerbeach', 'beachtxt'], 'painting'],
+    ['underwater', ['underwatertext', 'uwtxt'], 'wetglass'],
+    ['watercolor', ['watercolortext', 'wctxt'], 'painting'],
+    ['write', ['writetext', 'writetxt'], 'write-graffiti'],
+];
+
+for (const [pattern, alias, style] of LOGO_STYLES) {
+    cmd({
+        pattern,
+        alias,
+        desc: 'Logo maker',
+        category: 'maker',
+        react: '🎨',
+        use: '.' + pattern + ' <text>',
+        filename: __filename,
+    }, async (conn, mek, m, { from, q, reply }) => {
+        const text = (q || '').trim();
+        if (!text) return reply('🎨 *Usage:* .' + pattern + ' <text>\n*Example:* .' + pattern + ' ERFAN');
+        try {
+            const data = await callApi('logo', 'q', style + '|' + text);
+            await sendDownloadImage(conn, from, mek, data.download, '🎨 *' + text + '*\n\n> *Powered By ERFAN-MD*');
+        } catch (e) {
+            console.error(pattern + ' error:', e.message);
+            return reply('❌ Failed to make logo. Please try again later.');
+        }
+    });
+}
+
+// ---- iPhone Chat: .iphonechat Hello|9:41 (or Hello|9:41|9:45) ----
+cmd({
+    pattern: 'iphonechat',
+    alias: ['fakechat', 'iphonefake', 'fakess', 'iphonescreenshot'],
+    desc: 'Generate fake iPhone chat screenshot',
+    category: 'maker',
+    react: '📱',
+    use: '.iphonechat <text>|<time>',
+    filename: __filename,
+}, async (conn, mek, m, { from, q, reply }) => {
+    const input = (q || '').trim();
+    if (!input) return reply('📱 *Usage:* .iphonechat <text>|<time>\n*Example:* .iphonechat Hello|9:41');
+    try {
+        const parts = input.split('|').map((s) => s.trim());
+        const value = parts.length >= 2 ? parts[0] + ' | ' + parts[1] : parts[0];
+        const data = await callApi('iphonechat', 'q', value);
+        await sendDownloadImage(conn, from, mek, data.download, '📱 *iPhone Chat*\n\n> *Powered By ERFAN-MD*');
+    } catch (e) {
+        console.error('iphonechat error:', e.message);
+        return reply('❌ Failed to generate screenshot. Please try again later.');
+    }
+});
+
+// ---- Remove BG (patterns/aliases from plugin repo) ----
+for (const [pattern, alias] of [
+    ['removebg', ['nobg1', 'rmbg1', 'rbg']],
+    ['removebg2', ['nobg2', 'rmbg2', 'rb2']],
+    ['removebg3', ['nobg3', 'rmbg3', 'rb3']],
+]) {
+    cmd({
+        pattern,
+        alias,
+        desc: 'Remove background from image',
+        category: 'tools',
+        react: '🎨',
+        use: '.' + pattern + ' (reply to an image)',
+        filename: __filename,
+    }, async (conn, mek, m, { from, q, reply }) => {
+        try {
+            const imageUrl = await quotedImageUrl(m, q);
+            if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .' + pattern);
+            const data = await callApi('removebg', 'url', imageUrl);
+            await sendDownloadImage(conn, from, mek, data.download, '🎨 *Background Removed*\n\n> *Powered By ERFAN-MD*');
+        } catch (e) {
+            console.error(pattern + ' error:', e.message);
+            return reply('❌ Failed to remove background. Please try again later.');
+        }
+    });
+}
+
+// ---- HD Image / Remini ----
+cmd({
+    pattern: 'remini',
+    alias: ['hd', 'enhance', 'remini1', 'hd1', 'enhancer'],
+    desc: 'Enhance photo to HD quality (Remini v1)',
+    category: 'tools',
+    react: '✨',
+    use: '.remini (reply to an image)',
+    filename: __filename,
+}, async (conn, mek, m, { from, q, reply }) => {
+    try {
+        const imageUrl = await quotedImageUrl(m, q);
+        if (!imageUrl) return reply('📸 *Please reply to an image!*\n\n> *Usage:* Reply to an image with .remini');
+        const data = await callApi('hdimage', 'url', imageUrl);
+        await sendDownloadImage(conn, from, mek, data.download, '*✅ Photo Enhanced to HD Quality!*\n> *🚀 Powered by ERFAN-MD*');
+    } catch (e) {
+        console.error('remini error:', e.message);
+        return reply('❌ Failed to enhance image. Please try again later.');
+    }
+});
