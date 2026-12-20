@@ -376,3 +376,43 @@ cmd({
         return reply('❌ Failed to enhance image. Please try again later.');
     }
 });
+
+// ---- Cecan: random girl picture by country ----
+for (const country of ['japan', 'indonesia', 'korea', 'china', 'thailand', 'vietnam']) {
+    cmd({
+        pattern: country,
+        alias: ['cecan' + country],
+        desc: 'Random ' + country + ' girl picture',
+        category: 'image',
+        react: '📸',
+        use: '.' + country,
+        filename: __filename,
+    }, async (conn, mek, m, { from, reply }) => {
+        try {
+            const data = await callApi('cecan', 'q', country);
+            await sendDownloadImage(conn, from, mek, data.download, '📸 *' + country.charAt(0).toUpperCase() + country.slice(1) + '*\n\n> *Powered By ERFAN-MD*');
+        } catch (e) {
+            console.error(country + ' error:', e.message);
+            return reply('❌ Failed to fetch image. Please try again later.');
+        }
+    });
+}
+
+cmd({
+    pattern: 'cecan',
+    alias: ['cewek'],
+    desc: 'Random girl picture by country',
+    category: 'image',
+    react: '📸',
+    use: '.cecan <country>',
+    filename: __filename,
+}, async (conn, mek, m, { from, q, reply }) => {
+    const country = (q || 'japan').trim().toLowerCase();
+    try {
+        const data = await callApi('cecan', 'q', country);
+        await sendDownloadImage(conn, from, mek, data.download, '📸 *' + (data.country || country) + '*\n\n> *Powered By ERFAN-MD*');
+    } catch (e) {
+        console.error('cecan error:', e.message);
+        return reply('❌ Failed to fetch image. Please try again later.');
+    }
+});
