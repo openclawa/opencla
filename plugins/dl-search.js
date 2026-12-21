@@ -84,7 +84,7 @@ function makeSearchHandler(api, label, emoji, usage) {
 }
 
 cmd({
-    pattern: 'gits',
+    pattern: 'github',
     alias: ['ghsearch', 'githubsearch'],
     desc: 'Search GitHub repositories and users',
     category: 'search',
@@ -213,3 +213,97 @@ cmd({
         reply('❌ Profile not found. Please check the username and try again.');
     }
 });
+
+// ---- Added 21 Dec 2026: decoded-plugin search names ----
+// .appstore .playstore .ytmusic .ytalbum .recipe .manga .anilist .google
+// Not added: .amazon .fbsearch .spotify .spotifyweb .spotifyplaylist
+// .cookpad (no working free source / upstream blocks server),
+// .xvsearch (adult, excluded), .soundcloud (already .scsearch).
+
+cmd({
+    pattern: 'appstore',
+    alias: ['appstoresearch', 'iosapp'],
+    desc: 'Search Apple App Store apps',
+    category: 'search',
+    react: '🍎',
+    use: '.appstore <query>',
+    filename: __filename,
+}, makeSearchHandler('appstore', 'App Store', '🍎',
+    '🍎 *Usage:* .appstore <query>\n*Example:* .appstore whatsapp'));
+
+cmd({
+    pattern: 'playstore',
+    alias: ['playstoresearch', 'androidapp'],
+    desc: 'Search Google Play apps',
+    category: 'search',
+    react: '▶️',
+    use: '.playstore <query>',
+    filename: __filename,
+}, makeSearchHandler('playstore', 'Play Store', '▶️',
+    '▶️ *Usage:* .playstore <query>\n*Example:* .playstore capcut'));
+
+cmd({
+    pattern: 'ytmusic',
+    alias: ['ytmsearch', 'musicsearch'],
+    desc: 'Search YouTube Music songs',
+    category: 'search',
+    react: '🎶',
+    use: '.ytmusic <query>',
+    filename: __filename,
+}, makeSearchHandler('ytmusic', 'YouTube Music', '🎶',
+    '🎶 *Usage:* .ytmusic <query>\n*Example:* .ytmusic atif aslam'));
+
+cmd({
+    pattern: 'ytalbum',
+    alias: ['ytmusicalbum', 'albumsearch'],
+    desc: 'Search YouTube Music albums',
+    category: 'search',
+    react: '💿',
+    use: '.ytalbum <query>',
+    filename: __filename,
+}, makeSearchHandler('ytalbum', 'YT Music Albums', '💿',
+    '💿 *Usage:* .ytalbum <query>\n*Example:* .ytalbum atif aslam'));
+
+cmd({
+    pattern: 'recipe',
+    alias: ['recipesearch', 'foodrecipe'],
+    desc: 'Search recipes by name',
+    category: 'search',
+    react: '🍳',
+    use: '.recipe <query>',
+    filename: __filename,
+}, makeSearchHandler('recipe', 'Recipe', '🍳',
+    '🍳 *Usage:* .recipe <query>\n*Example:* .recipe chicken'));
+
+cmd({
+    pattern: 'manga',
+    alias: ['mangasearch'],
+    desc: 'Search manga titles',
+    category: 'search',
+    react: '📖',
+    use: '.manga <query>',
+    filename: __filename,
+}, makeSearchHandler('manga', 'Manga', '📖',
+    '📖 *Usage:* .manga <query>\n*Example:* .manga naruto'));
+
+cmd({
+    pattern: 'anilist',
+    alias: ['animesearch', 'animefind'],
+    desc: 'Search anime titles',
+    category: 'search',
+    react: '🌸',
+    use: '.anilist <query>',
+    filename: __filename,
+}, makeSearchHandler('anilist', 'Anime', '🌸',
+    '🌸 *Usage:* .anilist <query>\n*Example:* .anilist naruto'));
+
+cmd({
+    pattern: 'google',
+    alias: ['googlesearch', 'websearch'],
+    desc: 'Search the web',
+    category: 'search',
+    react: '🔎',
+    use: '.google <query>',
+    filename: __filename,
+}, makeSearchHandler('googlesearch', 'Web', '🔎',
+    '🔎 *Usage:* .google <query>\n*Example:* .google whatsapp bot'));
