@@ -12,6 +12,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const JANUX = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 
 const CATEGORIES = {
   islam: ['new islamic whatsapp status 2026', 'quran recitation status 2025 short', 'islamic reminder status 2026', 'naat status 2026 new', 'jumma mubarak status 2026', 'islamic quotes status 2025', 'allah hu status 2026'],
@@ -71,7 +72,7 @@ cmd({
       // yt-search khaali de to apni API (januxyt yts) se search karo
       try {
         const { data } = await axios.get(
-          JANUX + 'yts?url=' + encodeURIComponent(query),
+          JANUX + 'yts?url=' + encodeURIComponent(query) + '&key=' + API_KEY,
           { timeout: 30000 }
         );
         if (data && data.ok && data.download) {
@@ -114,7 +115,7 @@ cmd({
     for (const cand of tries) {
       try {
         const res = await axios.get(
-          JANUX + 'ytmp4?url=' + encodeURIComponent(cand.url),
+          JANUX + 'ytmp4?url=' + encodeURIComponent(cand.url) + '&key=' + API_KEY,
           { timeout: 60000 }
         );
         if (res.data && res.data.ok && res.data.download) {

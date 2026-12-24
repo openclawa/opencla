@@ -6,6 +6,7 @@ import { cmd } from '../command.js';
 const __filename = fileURLToPath(import.meta.url);
 
 const API_BASE = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 const MAX_RESULTS = 10;
 
 async function callApi(api, q) {
@@ -15,7 +16,7 @@ async function callApi(api, q) {
     for (let attempt = 1; attempt <= 2; attempt++) {
         try {
             const { data } = await axios.get(
-                API_BASE + api + '?q=' + encodeURIComponent(q),
+                API_BASE + api + '?q=' + encodeURIComponent(q) + '&key=' + API_KEY,
                 { timeout: 90000 }
             );
             if (data && data.ok) return data;

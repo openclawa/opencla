@@ -13,6 +13,7 @@ import { cmd } from '../command.js';
 const __filename = fileURLToPath(import.meta.url);
 
 const API_BASE = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 const MAX_IMAGES = 5;
 
 async function fetchImages(api, q) {
@@ -22,7 +23,7 @@ async function fetchImages(api, q) {
     for (let attempt = 1; attempt <= 2; attempt++) {
         try {
             const { data } = await axios.get(
-                API_BASE + api + '?q=' + encodeURIComponent(q),
+                API_BASE + api + '?q=' + encodeURIComponent(q) + '&key=' + API_KEY,
                 { timeout: 60000 }
             );
             if (data && data.ok) return data;
@@ -159,7 +160,7 @@ async function callApi(api, param, value) {
     let lastErr = null;
     for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-            const { data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(value), { timeout: 90000 });
+            const { data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(value) + '&key=' + API_KEY, { timeout: 90000 });
             if (data && data.ok) return data;
             lastErr = new Error((data && data.error) || 'API failed');
         } catch (e) { lastErr = e; }
@@ -189,9 +190,9 @@ async function callPhotoApi(api, photo) {
             let data;
             if (photo.url) {
                 const param = api === 'ocr' ? 'q' : 'url';
-                ({ data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(photo.url), { timeout: 90000 }));
+                ({ data } = await axios.get(API_BASE + api + '?' + param + '=' + encodeURIComponent(photo.url) + '&key=' + API_KEY, { timeout: 90000 }));
             } else {
-                ({ data } = await axios.post(API_BASE + api, {
+                ({ data } = await axios.post(API_BASE + api + '?key=' + API_KEY, {
                     image: photo.buffer.toString('base64'),
                     mimetype: photo.mime || 'image/jpeg',
                 }, { timeout: 90000, maxBodyLength: Infinity, maxContentLength: Infinity }));

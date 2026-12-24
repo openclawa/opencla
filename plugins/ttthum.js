@@ -9,6 +9,7 @@ import { cmd } from '../command.js';
 const __filename = fileURLToPath(import.meta.url);
 
 const API_BASE = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 
 async function getBanner(q) {
     // Patient fetch: jaldi aaye to foran, late aaye to wait.
@@ -17,7 +18,7 @@ async function getBanner(q) {
     for (let attempt = 1; attempt <= 3; attempt++) {
         try {
             const { data } = await axios.get(
-                API_BASE + 'animebanner?q=' + encodeURIComponent(q),
+                API_BASE + 'animebanner?q=' + encodeURIComponent(q) + '&key=' + API_KEY,
                 { timeout: attempt === 1 ? 90000 : 60000 }
             );
             if (data && data.ok && data.download) return data;

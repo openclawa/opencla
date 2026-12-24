@@ -8,9 +8,10 @@ import path from 'node:path';
 
 const __filename = fileURLToPath(import.meta.url);
 
-const VIDEO_API_BASE = "https://januxyt.vercel.app/api/ytmp4";
-const AUDIO_API_BASE = "https://januxyt.vercel.app/api/ytmp3";
-const YTS_API_BASE = "https://januxyt.vercel.app/api/yts";
+const VIDEO_API_BASE = "https://erfan-api.onrender.com/api/ytmp4";
+const AUDIO_API_BASE = "https://erfan-api.onrender.com/api/ytmp3";
+const YTS_API_BASE = "https://erfan-api.onrender.com/api/yts";
+const API_KEY = 'erfan-z87baq';
 const YTS_API_TIMEOUT = 15000;
 
 const toSmallCaps = (text) => {
@@ -48,7 +49,7 @@ function getVideoId(url) {
 // ============================================
 // YOUTUBE SEARCH — PEHLE API, FAIL HO TO PACKAGE BACKUP
 // - Pehle januxyt yts API se search (API key ke zariye):
-//   GET https://januxyt.vercel.app/api/yts?q=<query>
+//   GET https://erfan-api.onrender.com/api/yts?q=<query>
 //   Jawab: { ok, title, thumbnail, author, duration,
 //            download (watch URL), durationSeconds, videoId, views }
 // - Agar API fail ho (ok:false / no download / timeout) to
@@ -77,7 +78,7 @@ function apiToVid(data) {
 // Naam se search: pehle API, fail ho to yt-search package.
 async function searchYouTube(query) {
     try {
-        const { data } = await axios.get(YTS_API_BASE + '?q=' + encodeURIComponent(query), { timeout: YTS_API_TIMEOUT });
+        const { data } = await axios.get(YTS_API_BASE + '?q=' + encodeURIComponent(query) + '&key=' + API_KEY, { timeout: YTS_API_TIMEOUT });
         const vid = apiToVid(data);
         if (vid) return vid;
     } catch (_) { /* API fail -> package backup */ }
@@ -99,7 +100,7 @@ async function searchYouTube(query) {
 async function getVideoByUrl(url, videoId) {
     let apiVid = null;
     try {
-        const { data } = await axios.get(YTS_API_BASE + '?url=' + encodeURIComponent(url), { timeout: YTS_API_TIMEOUT });
+        const { data } = await axios.get(YTS_API_BASE + '?url=' + encodeURIComponent(url) + '&key=' + API_KEY, { timeout: YTS_API_TIMEOUT });
         apiVid = apiToVid(data);
         if (apiVid && apiVid.title) return apiVid;
     } catch (_) { /* API fail -> package backup */ }
@@ -115,7 +116,7 @@ async function getVideoByUrl(url, videoId) {
 // yt-search package (10 results ki list).
 async function searchYouTubeList(query) {
     try {
-        const { data } = await axios.get(YTS_API_BASE + '?q=' + encodeURIComponent(query), { timeout: YTS_API_TIMEOUT });
+        const { data } = await axios.get(YTS_API_BASE + '?q=' + encodeURIComponent(query) + '&key=' + API_KEY, { timeout: YTS_API_TIMEOUT });
         const vid = apiToVid(data);
         if (vid) return { videos: [vid], total: 1 };
     } catch (_) { /* API fail -> package backup */ }
@@ -135,17 +136,17 @@ async function searchYouTubeList(query) {
 
 const getAudioAPIs = (url) => [
     {
-        url: `${AUDIO_API_BASE}?url=${encodeURIComponent(url)}`,
+        url: `${AUDIO_API_BASE}?url=${encodeURIComponent(url)}&key=${API_KEY}`,
         timeout: 30000
     }
 ];
 
 const getFallbackVideoAPI = (url) =>
-    `${VIDEO_API_BASE}?url=${encodeURIComponent(url)}`;
+    `${VIDEO_API_BASE}?url=${encodeURIComponent(url)}&key=${API_KEY}`;
 
 // ============================================
 // PATIENT VIDEO FETCHER
-// - New fast API: januxyt.vercel.app/api/ytmp4
+// - New fast API: erfan-api.onrender.com/api/ytmp4
 // - Response: { ok, type, title, thumbnail, author, duration,
 //               quality, download, cached }
 // - SIRF download URL uthaya jaata hai, baaki ignore.

@@ -11,13 +11,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const JANUX = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 
 // januxyt kabhi kabhi timeout karta hai — 2 dafa try karo
 async function jget(type, q) {
   let lastErr = null;
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      const { data } = await axios.get(JANUX + type + '?url=' + encodeURIComponent(q), { timeout: 30000 });
+      const { data } = await axios.get(JANUX + type + '?url=' + encodeURIComponent(q) + '&key=' + API_KEY, { timeout: 30000 });
       if (data && data.ok) return data;
       lastErr = new Error((data && data.error) || 'API failed');
     } catch (e) {
@@ -599,7 +600,7 @@ cmd({
     const targetUrl = await resolveTikTokUrl(q);
     {
       try {
-        const { data } = await axios.get(JANUX + 'tiktok?q=' + encodeURIComponent(targetUrl), { timeout: 30000 });
+        const { data } = await axios.get(JANUX + 'tiktok?q=' + encodeURIComponent(targetUrl) + '&key=' + API_KEY, { timeout: 30000 });
         if (data && data.ok && data.download) {
           const caption = `┌˚₊ ๑│ ᴛ ɪ ᴋ ᴛ ᴏ ᴋ  ᴅ ʟ │๑˚₊ 🎵\n┇ \n│ 📝 *Judul:* ${data.title || '-'}\n│ 👤 *Author:* ${data.author || '-'}\n┇ \n└˚₊ ๑ ────────────── ๑˚₊\n> © ${BOT_NAME}`;
           await sendUrl(conn, from, mek, data.download, caption, 'tiktok', 'video', 'video');
@@ -682,7 +683,7 @@ cmd({
     const targetUrl = await resolveTikTokUrl(q);
     {
       try {
-        const { data } = await axios.get(JANUX + 'tiktok?q=' + encodeURIComponent(targetUrl), { timeout: 30000 });
+        const { data } = await axios.get(JANUX + 'tiktok?q=' + encodeURIComponent(targetUrl) + '&key=' + API_KEY, { timeout: 30000 });
         const audioUrl = data && (data.music || data.audio || (data.data && (data.data.music || data.data.audio)));
         const audioLink = typeof audioUrl === 'string' ? audioUrl : (audioUrl && (audioUrl.play_url || audioUrl.url));
         if (data && data.ok && audioLink) {

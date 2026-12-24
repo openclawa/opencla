@@ -20,11 +20,12 @@ import { cmd } from '../command.js';
 const __filename = fileURLToPath(import.meta.url);
 
 const API_BASE = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfan-z87baq';
 
 async function callApi(api, q) {
     // Render free tier sleeps when idle; first call can take 30-50s.
     const { data } = await axios.get(
-        API_BASE + api + '?q=' + encodeURIComponent(q),
+        API_BASE + api + '?q=' + encodeURIComponent(q) + '&key=' + API_KEY,
         { timeout: 90000 }
     );
     if (!data || !data.ok || !data.download) {
