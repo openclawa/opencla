@@ -100,8 +100,8 @@ async function scoreHandler(conn, mek, m, { q, reply }) {
 }
 
 cmd({
-    pattern: 'cricketlive',
-    alias: ['livematch', 'livecricket', 'cricketmatches'],
+    pattern: 'clive',
+    alias: ['cricketlive', 'livematch', 'livecricket', 'cricketmatches'],
     desc: 'Live cricket matches list',
     category: 'cricket',
     react: '🏏',
@@ -110,8 +110,8 @@ cmd({
 }, listHandler('cricketlive', 'Live Cricket Matches', '🔴', '❌ No live cricket match right now. Try .cricketrecent or .cricketupcoming.'));
 
 cmd({
-    pattern: 'cricketscore',
-    alias: ['score', 'livescore'],
+    pattern: 'cscore',
+    alias: ['cricketscore', 'cricket', 'score', 'livescore'],
     desc: 'Live cricket score dashboard',
     category: 'cricket',
     react: '🏏',
@@ -120,8 +120,8 @@ cmd({
 }, scoreHandler);
 
 cmd({
-    pattern: 'cricketrecent',
-    alias: ['recentmatch', 'cricketresults'],
+    pattern: 'crecent',
+    alias: ['cricketrecent', 'recentmatch', 'cricketresults'],
     desc: 'Recent cricket match results',
     category: 'cricket',
     react: '🏏',
@@ -130,8 +130,8 @@ cmd({
 }, listHandler('cricketrecent', 'Recent Cricket Results', '🏆', '❌ No recent cricket results found right now.'));
 
 cmd({
-    pattern: 'cricketupcoming',
-    alias: ['upcomingmatch', 'nextmatch'],
+    pattern: 'cnext',
+    alias: ['cricketupcoming', 'upcomingmatch', 'nextmatch'],
     desc: 'Upcoming cricket matches list',
     category: 'cricket',
     react: '🏏',

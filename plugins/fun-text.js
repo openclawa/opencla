@@ -3014,7 +3014,7 @@ registerCmd({
 // ============================================
 registerCmd({
   pattern: "cricketcomm",
-  alias: ["commentary", "cricket"],
+  alias: ["commentary", "cricketfun"],
   desc: "Funny Pakistan cricket style commentary",
   react: "🏏",
   category: "💬 Fun Text",
