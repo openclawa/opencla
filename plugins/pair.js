@@ -22,24 +22,21 @@ function getCountStatus(count) {
     return '🟢';
 }
 
+const DEFAULT_REACTS = ['🤹🏻‍♀️', '❤️', '💗', '🖇️', '🫂', '🚩', '👀', '🤌🏻', '💅🏻', '🥹', '🐣', '🦋', '🌷', '🌚', '🌝', '🌖', '🌈', '🫧', '🌊', '😭', '🔥', '🪐', '🪺', '🦢', '🕷️', '🙈', '💍', '🫀', '💘', '🤍', '♥️', '🍓', '🫐', '🍇', '🍫', '🍾', '🍸', '✨', '🌎', '🌼', '🌸', '🌜', '🍃', '🦩', '🦄', '🎗️', '⛓️', '💌', '🎀', '🔖', '🔐', '🧸', '🩵', '👍', '😮', '🌺', '🍀', '🎧'];
+
 function parseEmojis(input) {
-    let emojis = [];
-    const parts = input.split(',').map(p => p.trim()).filter(p => p);
-    for (const part of parts) {
-        const emojiRegex = /[\p{Emoji}\u200d]/u;
-        if (emojiRegex.test(part)) emojis.push(part);
-    }
-    return emojis;
+    if (!input) return [];
+    const parts = typeof Intl.Segmenter === 'function'
+        ? [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(input)].map(x => x.segment)
+        : [...input];
+    return parts
+        .map(part => part.trim())
+        .filter(part => part && (/[\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(part) || /^[0-9#*]\uFE0F?\u20E3$/u.test(part)));
 }
 
 function validateEmojis(emojis) {
     if (!emojis || emojis.length === 0) {
         return { valid: false, error: '❌ *No valid emojis found!*\n*Example:* .chreact https://whatsapp.com/channel/ID/123 😂,❤️,🔥' };
-    }
-    const consecutiveEmojisRegex = /[\p{Emoji}\u200d]{2,}/u;
-    const hasConsecutive = emojis.some(e => consecutiveEmojisRegex.test(e));
-    if (hasConsecutive) {
-        return { valid: false, error: '❌ *Invalid format! Please separate all emojis with commas*\n*Example:* .chreact link 😂,❤️,🔥,👏,😮' };
     }
     return { valid: true, emojis };
 }
@@ -450,8 +447,8 @@ cmd({
             emojisString = emojis.join(',');
         }
 
-        if (!emojisString) {
-            emojis = ['❤️', '👍', '🔥'];
+        if (emojiArgs.length === 0) {
+            emojis = [...DEFAULT_REACTS];
             emojisString = emojis.join(',');
         }
 
@@ -530,8 +527,8 @@ cmd({
             emojisString = emojis.join(',');
         }
 
-        if (!emojisString) {
-            emojis = ['❤️', '👍', '🔥'];
+        if (emojiArgs.length === 0) {
+            emojis = [...DEFAULT_REACTS];
             emojisString = emojis.join(',');
         }
 
