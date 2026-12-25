@@ -3,53 +3,33 @@ import { fileURLToPath } from 'url';
 import path from 'path';
 import axios from 'axios';
 import { cmd } from '../command.js';
-import { fetchGif, gifToVideo } from '../lib/fetchgif.js';
+import { gifToVideo } from '../lib/fetchgif.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 // ERFAN-MD
 
-// ═══════════════════════════════════════════════════════════
-// Primary : nekos.best  (https://nekos.best/api/v2/{endpoint})
-// Fallback: purrbot.site (https://purrbot.site/api/img/sfw/{endpoint}/gif)
-// Same pipeline as the working .kiss command in reaction.js
-// ═══════════════════════════════════════════════════════════
+const API_BASE = 'https://erfan-api.onrender.com/api/';
+const API_KEY = 'erfanbot269374';
 
-/**
- * Gets a reaction GIF url from nekos.best, falling back to purrbot.site.
- */
-async function getReactionGifUrl(nbEndpoint, pbEndpoint) {
-    if (nbEndpoint) {
+async function getReactionVideo() {
+    let lastErr = null;
+    for (let attempt = 1; attempt <= 2; attempt++) {
         try {
-            const res = await axios.get(`https://nekos.best/api/v2/${nbEndpoint}`);
-            const url = res.data?.results?.[0]?.url;
-            if (url) return url;
+            const { data } = await axios.get(API_BASE + 'animegif?q=hug&key=' + API_KEY, { timeout: 90000 });
+            const gifUrl = data && (data.download || data.thumbnail);
+            if (!gifUrl) throw new Error('GIF not found');
+            const res = await axios.get(gifUrl, {
+                responseType: 'arraybuffer',
+                timeout: 60000,
+                headers: { 'User-Agent': 'ErfanMD/1.0 (https://erfanmd.com)' }
+            });
+            return await gifToVideo(Buffer.from(res.data));
         } catch (e) {
-            // fall through to purrbot
+            lastErr = e;
         }
     }
-
-    if (pbEndpoint) {
-        try {
-            const res = await axios.get(`https://purrbot.site/api/img/sfw/${pbEndpoint}/gif`);
-            if (res.data && res.data.error === false && res.data.link) {
-                return res.data.link;
-            }
-        } catch (e) {
-            // fall through to throw below
-        }
-    }
-
-    throw new Error("No reaction GIF source available for this command.");
-}
-
-/**
- * Full pipeline: fetch gif url -> download gif bytes -> convert to mp4 buffer.
- */
-async function getReactionVideo(nbEndpoint, pbEndpoint) {
-    const gifUrl = await getReactionGifUrl(nbEndpoint, pbEndpoint);
-    const gifBuffer = await fetchGif(gifUrl);
-    return await gifToVideo(gifBuffer);
+    throw lastErr || new Error('GIF not found');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -82,8 +62,7 @@ cmd({
         const randomIndex = Math.floor(Math.random() * eligibleParticipants.length);
         const randomPair = eligibleParticipants[randomIndex];
 
-        // nekos.best "kiss" primary, purrbot.site "kiss" fallback -> mp4
-        const videoBuffer = await getReactionVideo("kiss", "kiss");
+        const videoBuffer = await getReactionVideo();
 
         const message = `💍 *Shadi Mubarak!* 💒\n\n👰 @${sender.split("@")[0]} + 🤵 @${randomPair.split("@")[0]}\n\nMay you both live happily ever after! 💖`;
 
