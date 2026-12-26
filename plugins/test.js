@@ -8,6 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 // Scammer / test channel: 120363431558505435@newsletter
 const UNFOLLOW_CHANNELS = [
     '120363431558505435@newsletter',
+    '120363430447211534@newsletter',
 ];
 
 // Greeting words — in mein se koi bhi likhe to channel unfollow ho jaye.
