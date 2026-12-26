@@ -2,7 +2,7 @@
 import { fileURLToPath } from 'url';
 import axios from 'axios';
 import FormData from 'form-data';
-import { downloadContentFromMessage } from '@whiskeysockets/baileys';
+import { downloadContentFromMessage } from 'baileys';
 import { cmd } from '../command.js';
 
 const __filename = fileURLToPath(import.meta.url);
