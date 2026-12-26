@@ -1,10 +1,8 @@
 // plugins/group.js - ESM Version
 import { fileURLToPath } from 'url';
-import config from '../config.js';
 import { cmd } from '../command.js';
-import converter from '../lib/converter.js';
 import crypto from 'crypto';
-import { generateWAMessageContent, generateWAMessageFromContent } from '@whiskeysockets/baileys';
+import { generateWAMessageContent, generateWAMessageFromContent } from 'baileys';
 
 const __filename = fileURLToPath(import.meta.url);
 
