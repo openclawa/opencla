@@ -186,29 +186,6 @@ cmd({
 });
 
 cmd({
-    pattern: 'bio',
-    alias: ['getbio'],
-    desc: 'Get bio of a number',
-    category: 'whatsapp',
-    react: '📝',
-    filename: __filename
-}, async (conn, mek, m, { args, sender, reply }) => {
-    try {
-        const jid = targetJid(m, args, sender);
-        if (!jid) return reply('❌ Give a number.\n\nExample: `.bio 923001234567`');
-        const res = await conn.fetchStatus(jid);
-        const item = Array.isArray(res) ? res[0] : res;
-        const status = item?.status;
-        if (!status) return reply(`❌ No bio found for +${jid.split('@')[0]}.`);
-        let text = `📝 *Bio*\n▢ Number: *+${jid.split('@')[0]}*\n▢ Bio: ${status}`;
-        if (item.setAt) text += `\n▢ Set: ${new Date(item.setAt).toLocaleDateString('en-PK')}`;
-        return reply(text + FOOTER);
-    } catch (e) {
-        return reply('❌ Could not fetch the bio. Please try again.');
-    }
-});
-
-cmd({
     pattern: 'binfo',
     alias: ['bizinfo', 'businessinfo'],
     desc: 'Business account detail',
@@ -250,23 +227,6 @@ cmd({
         return reply(`❌ *+${jid.split('@')[0]}* is not on WhatsApp.`);
     } catch (e) {
         return reply('❌ Could not check the number. Please try again.');
-    }
-});
-
-cmd({
-    pattern: 'mread',
-    alias: ['markread'],
-    desc: 'Mark chat as read',
-    category: 'owner',
-    react: '👁️',
-    filename: __filename
-}, async (conn, mek, m, ctx) => {
-    try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        await conn.chatModify({ markRead: true, lastMessages: lastMessages(mek) }, ctx.from);
-        return ctx.reply('✅ Chat marked as read.' + FOOTER);
-    } catch (e) {
-        return ctx.reply('❌ Could not mark the chat as read. Please try again.');
     }
 });
 
