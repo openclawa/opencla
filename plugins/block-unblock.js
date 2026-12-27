@@ -338,17 +338,29 @@ cmd({
     react: '📝',
     filename: __filename
 }, async (conn, mek, m, ctx) => {
+    if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
+    if (!ctx.q) return ctx.reply('❌ Write the new bio.\n\nExample: `.setbio Erfan MD Bot`');
     try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        if (!ctx.q) return ctx.reply('❌ Write the new bio.\n\nExample: `.setbio Erfan MD Bot`');
         await conn.updateProfileStatus(ctx.q);
     } catch (e) {
-        return ctx.reply('❌ Could not update the bio. Please try again.');
+        let updated = false;
+        for (let i = 0; i < 3 && !updated; i++) {
+            try {
+                if (i) await new Promise(r => setTimeout(r, 800));
+                const jid = botJid(conn);
+                const res = jid && conn.fetchStatus ? await conn.fetchStatus(jid) : null;
+                const current = String(res?.status?.status ?? res?.status ?? res?.[0]?.status?.status ?? res?.[0]?.status ?? '').trim();
+                updated = current === String(ctx.q).trim();
+            } catch {}
+        }
+        if (!updated) return ctx.reply('❌ Could not update the bio. Please try again.');
     }
     try {
         return await ctx.reply(`✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER);
     } catch (e) {
-        return conn.sendMessage(ctx.from, { text: `✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER }, { quoted: mek });
+        try {
+            return await conn.sendMessage(ctx.from, { text: `✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER }, { quoted: mek });
+        } catch {}
     }
 });
 
