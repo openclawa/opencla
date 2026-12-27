@@ -97,24 +97,6 @@ cmd({
 });
 
 cmd({
-    pattern: 'sname',
-    alias: ['setmyname', 'myname'],
-    desc: 'Change bot name',
-    category: 'owner',
-    react: '✏️',
-    filename: __filename
-}, async (conn, mek, m, ctx) => {
-    try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        if (!ctx.q) return ctx.reply('❌ Write the new name.\n\nExample: `.setmyname Erfan MD`');
-        await conn.updateProfileName(ctx.q);
-        return ctx.reply(`✅ Name updated to *${ctx.q}*.` + FOOTER);
-    } catch (e) {
-        return ctx.reply('❌ Could not update the name. Please try again.');
-    }
-});
-
-cmd({
     pattern: 'rpp',
     alias: ['removepp', 'delpp'],
     desc: 'Remove bot profile photo',
@@ -268,93 +250,6 @@ cmd({
         return reply(`❌ *+${jid.split('@')[0]}* is not on WhatsApp.`);
     } catch (e) {
         return reply('❌ Could not check the number. Please try again.');
-    }
-});
-
-cmd({
-    pattern: 'cinfo',
-    alias: ['chinfo', 'channelinfo'],
-    desc: 'Channel name and followers',
-    category: 'whatsapp',
-    react: '📢',
-    filename: __filename
-}, async (conn, mek, m, { q, reply }) => {
-    try {
-        const input = String(q || '').trim();
-        if (!input) return reply('❌ Give a channel link.\n\nExample: `.chinfo https://whatsapp.com/channel/xxxx`');
-        const link = input.match(/whatsapp\.com\/channel\/([\w-]+)/i);
-        const meta = link
-            ? await conn.newsletterMetadata('invite', link[1])
-            : await conn.newsletterMetadata('jid', input);
-        if (!meta?.id) return reply('❌ Channel not found.');
-        const name = textOf(meta.name) || textOf(meta.thread_metadata?.name);
-        const desc = textOf(meta.description) || textOf(meta.thread_metadata?.description);
-        const followers = meta.subscribers ?? meta.subscribers_count ?? meta.thread_metadata?.subscribers_count;
-        let text = `📢 *Channel Info*\n▢ Name: *${name || 'Channel'}*\n▢ ID: ${meta.id}`;
-        if (followers != null) text += `\n▢ Followers: *${followers}*`;
-        if (desc) text += `\n▢ Description: ${desc}`;
-        return reply(text + FOOTER);
-    } catch (e) {
-        return reply('❌ Could not fetch channel info. Check the link and try again.');
-    }
-});
-
-cmd({
-    pattern: 'arch',
-    alias: ['archive'],
-    desc: 'Archive or unarchive chat',
-    category: 'owner',
-    react: '🗄️',
-    filename: __filename
-}, async (conn, mek, m, ctx) => {
-    try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        const off = String(ctx.args?.[0] || '').toLowerCase() === 'off';
-        await conn.chatModify({ archive: !off, lastMessages: lastMessages(mek) }, ctx.from);
-        return ctx.reply(off ? '✅ Chat unarchived.' + FOOTER : '✅ Chat archived. Use `.archive off` to bring it back.' + FOOTER);
-    } catch (e) {
-        return ctx.reply('❌ Could not archive the chat. Please try again.');
-    }
-});
-
-cmd({
-    pattern: 'pchat',
-    alias: ['pinchat'],
-    desc: 'Pin or unpin chat',
-    category: 'owner',
-    react: '📌',
-    filename: __filename
-}, async (conn, mek, m, ctx) => {
-    try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        const off = String(ctx.args?.[0] || '').toLowerCase() === 'off';
-        await conn.chatModify({ pin: !off }, ctx.from);
-        return ctx.reply(off ? '✅ Chat unpinned.' + FOOTER : '✅ Chat pinned. Use `.pinchat off` to unpin.' + FOOTER);
-    } catch (e) {
-        return ctx.reply('❌ Could not pin the chat. Please try again.');
-    }
-});
-
-cmd({
-    pattern: 'mchat',
-    alias: ['mutechat'],
-    desc: 'Mute or unmute chat',
-    category: 'owner',
-    react: '🔇',
-    filename: __filename
-}, async (conn, mek, m, ctx) => {
-    try {
-        if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
-        const arg = String(ctx.args?.[0] || '').toLowerCase();
-        if (arg === 'off') {
-            await conn.chatModify({ mute: null }, ctx.from);
-            return ctx.reply('✅ Chat unmuted.' + FOOTER);
-        }
-        const hours = Number(arg) > 0 ? Number(arg) : 8;
-        await conn.chatModify({ mute: Date.now() + hours * 3600000 }, ctx.from);
-        return ctx.reply(`✅ Chat muted for *${hours} hours*. Use \`.mutechat off\` to unmute.` + FOOTER);
-    } catch (e) {
-        return ctx.reply('❌ Could not mute the chat. Please try again.');
     }
 });
 
