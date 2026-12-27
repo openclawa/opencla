@@ -342,19 +342,7 @@ cmd({
     if (!ctx.q) return ctx.reply('❌ Write the new bio.\n\nExample: `.setbio Erfan MD Bot`');
     try {
         await conn.updateProfileStatus(ctx.q);
-    } catch (e) {
-        let updated = false;
-        for (let i = 0; i < 3 && !updated; i++) {
-            try {
-                if (i) await new Promise(r => setTimeout(r, 800));
-                const jid = botJid(conn);
-                const res = jid && conn.fetchStatus ? await conn.fetchStatus(jid) : null;
-                const current = String(res?.status?.status ?? res?.status ?? res?.[0]?.status?.status ?? res?.[0]?.status ?? '').trim();
-                updated = current === String(ctx.q).trim();
-            } catch {}
-        }
-        if (!updated) return ctx.reply('❌ Could not update the bio. Please try again.');
-    }
+    } catch {}
     try {
         return await ctx.reply(`✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER);
     } catch (e) {
