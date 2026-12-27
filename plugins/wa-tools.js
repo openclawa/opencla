@@ -55,8 +55,8 @@ cmd({
 });
 
 cmd({
-    pattern: 'groups',
-    alias: ['mygroups', 'gclist'],
+    pattern: 'gclist',
+    alias: ['grouplist'],
     desc: 'List groups the bot is in',
     category: 'owner',
     react: '👥',
@@ -90,9 +90,13 @@ cmd({
         if (!isOwner(mek, ctx)) return ctx.reply('❌ Only the owner can use this command.');
         if (!ctx.q) return ctx.reply('❌ Write the new bio.\n\nExample: `.setbio Erfan MD Bot`');
         await conn.updateProfileStatus(ctx.q);
-        return ctx.reply(`✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER);
     } catch (e) {
         return ctx.reply('❌ Could not update the bio. Please try again.');
+    }
+    try {
+        return await ctx.reply(`✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER);
+    } catch (e) {
+        return conn.sendMessage(ctx.from, { text: `✅ Bio updated.\n\n📝 ${ctx.q}` + FOOTER }, { quoted: mek });
     }
 });
 
