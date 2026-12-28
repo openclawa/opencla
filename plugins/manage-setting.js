@@ -88,9 +88,9 @@ async (conn, mek, m, { from, reply, isCreator, args, prefix, updateUserConfig, u
 // ANTI Status COMMAND - FIXED
 // ===============================
 cmd({
-    pattern: "antistatus",
-    alias: ["anti-status", "antistatusmention", "anti-status-mention"],
-    desc: "Toggle Anti Status protection (group status mention)\n\n*Options:*\n• on - Delete status + remove sender from group\n• off - Disable Anti Status\n• warn - Delete status + warn (2 warnings = remove)\n• delete / onlydelete - Only delete status, no warning, no removal",
+    pattern: "antistmention",
+    alias: ["antistatusmention", "anti-status-mention", "antistatus", "anti-status"],
+    desc: "Toggle Anti Status Mention protection (group status mention)\n\n*Options:*\n• on - Delete status + remove sender from group\n• off - Disable Anti Status\n• warn - Delete status + warn (2 warnings = remove)\n• delete / onlydelete - Only delete status, no warning, no removal",
     category: "settings",
     react: "🚫",
     filename: __filename
@@ -101,7 +101,7 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
     }
 
     if (!args[0]) {
-        return reply(`📌 *Usᴀɢᴇ:* antistatus on/off/warn/delete/onlydelete\n*Cᴜʀʀᴇɴᴛ:* ${userConfig.ANTI_STATUS === 'true' ? 'on' : userConfig.ANTI_STATUS === 'false' ? 'off' : userConfig.ANTI_STATUS || 'off'}\n\n*Oᴘᴛɪᴏɴs:*\n• on - Delete Status + remove sender\n• off - Disable Anti Status\n• warn - Delete + warn (2 warnings = remove)\n• delete / onlydelete - Only delete Status, no warning, no removal`);
+        return reply(`📌 *Usᴀɢᴇ:* antistmention on/off/warn/delete/onlydelete\n*Cᴜʀʀᴇɴᴛ:* ${userConfig.ANTI_STATUS === 'true' ? 'on' : userConfig.ANTI_STATUS === 'false' ? 'off' : userConfig.ANTI_STATUS || 'off'}\n\n*Oᴘᴛɪᴏɴs:*\n• on - Delete Status + remove sender\n• off - Disable Anti Status Mention\n• warn - Delete + warn (2 warnings = remove)\n• delete / onlydelete - Only delete Status, no warning, no removal`);
     }
 
     const value = args[0].toLowerCase();
@@ -115,16 +115,16 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
     
     if (value === "on") {
         configValue = "true";
-        responseMsg = "✅ Anti Status set to ON\n\nGroup status mentions will be deleted and the sender removed from the group.";
+        responseMsg = "✅ Anti Status Mention set to ON\n\nGroup status mentions will be deleted and the sender removed from the group.";
     } else if (value === "off") {
         configValue = "false";
-        responseMsg = "✅ Anti Status set to OFF\n\nNo Status protection active.";
+        responseMsg = "✅ Anti Status Mention set to OFF\n\nNo Status Mention protection active.";
     } else if (value === "warn") {
         configValue = "warn";
-        responseMsg = "✅ Anti Status set to WARN\n\nGroup status mentions will be deleted with a warning. On 2 warnings the sender will be removed.";
+        responseMsg = "✅ Anti Status Mention set to WARN\n\nGroup status mentions will be deleted with a warning. On 2 warnings the sender will be removed.";
     } else if (value === "delete" || value === "onlydelete") {
         configValue = "delete";
-        responseMsg = "✅ Anti Status set to DELETE\n\nGroup status mentions will be deleted only, no warning or removal.";
+        responseMsg = "✅ Anti Status Mention set to DELETE\n\nGroup status mentions will be deleted only, no warning or removal.";
     }
 
     userConfig.ANTI_STATUS = configValue;
@@ -135,8 +135,8 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
 
 
 cmd({
-    pattern: "antigroupstatus",
-    alias: ["anti-group-status", "antigcstatus"],
+    pattern: "antigcstatus",
+    alias: ["antigroupstatus", "anti-group-status"],
     desc: "Toggle Anti Group Status protection",
     category: "settings",
     react: "🚫",
@@ -149,7 +149,7 @@ async (conn, mek, m, { reply, isCreator, args, updateUserConfig, userConfig, san
     const value = (args[0] || "").toLowerCase();
     const current = userConfig.ANTI_STATUS === 'true' ? 'on' : userConfig.ANTI_STATUS === 'false' ? 'off' : userConfig.ANTI_STATUS || 'off';
     if (!value) {
-        return reply(`📌 *Usage:* antigroupstatus on/off/warn/delete/onlydelete\n*Current:* ${current}\n\n*Options:*\n• on - Delete group status + remove sender\n• off - Disable Anti Group Status\n• warn - Delete + warn (2 warnings = remove)\n• delete / onlydelete - Only delete group status, no warning, no removal`);
+        return reply(`📌 *Usage:* antigcstatus on/off/warn/delete/onlydelete\n*Current:* ${current}\n\n*Options:*\n• on - Delete group status + remove sender\n• off - Disable Anti Group Status\n• warn - Delete + warn (2 warnings = remove)\n• delete / onlydelete - Only delete group status, no warning, no removal`);
     }
     if (!['on', 'off', 'warn', 'delete', 'onlydelete'].includes(value)) {
         return reply("❌ Please use: on, off, warn, delete, or onlydelete");
@@ -1504,8 +1504,8 @@ async (conn, mek, m, { from, reply, isCreator, prefix, userConfig }) => {
 │ › antidelete on/off
 │ › anticall on/off
 │ › anticallmsg <message>
-│ › antistatus on/warn/delete/onlydelete/off
-│ › antigroupstatus on/warn/delete/onlydelete/off
+│ › antistmention on/warn/delete/onlydelete/off
+│ › antigcstatus on/warn/delete/onlydelete/off
 │
 │ 📁 *Auto Features*
 │ › autoread on/off
