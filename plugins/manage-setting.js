@@ -105,8 +105,8 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
     }
 
     const value = args[0].toLowerCase();
-    if (value !== 'on' && value !== 'off' && value !== 'warn' && value !== 'delete') {
-        return reply("❌ Please use: on, off, warn, or delete");
+    if (value !== 'on' && value !== 'off' && value !== 'warn' && value !== 'delete' && value !== 'onlydelete') {
+        return reply("❌ Please use: on, off, warn, delete, or onlydelete");
     }
 
     // Convert 'on' to 'true', 'off' to 'false', keep 'warn' and 'delete' as is
@@ -122,7 +122,7 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
     } else if (value === "warn") {
         configValue = "warn";
         responseMsg = "✅ Anti Status set to WARN\n\nGroup status mentions will be deleted with a warning. On 2 warnings the sender will be removed.";
-    } else if (value === "delete") {
+    } else if (value === "delete" || value === "onlydelete") {
         configValue = "delete";
         responseMsg = "✅ Anti Status set to DELETE\n\nGroup status mentions will be deleted only, no warning or removal.";
     }
@@ -149,14 +149,14 @@ async (conn, mek, m, { reply, isCreator, args, updateUserConfig, userConfig, san
     const value = (args[0] || "").toLowerCase();
     const current = userConfig.ANTI_STATUS === 'true' ? 'on' : userConfig.ANTI_STATUS === 'false' ? 'off' : userConfig.ANTI_STATUS || 'off';
     if (!value) {
-        return reply(`📌 *Usage:* antigroupstatus on/off/warn/delete\n*Current:* ${current}\n\n*Options:*\n• on - Delete group status + remove sender\n• off - Disable Anti Group Status\n• warn - Delete + warn (2 warnings = remove)\n• delete - Only delete group status`);
+        return reply(`📌 *Usage:* antigroupstatus on/off/warn/delete\n*Current:* ${current}\n\n*Options:*\n• on - Delete group status + remove sender\n• off - Disable Anti Group Status\n• warn - Delete + warn (2 warnings = remove)\n• delete / onlydelete - Only delete group status, no warning, no removal`);
     }
-    if (!['on', 'off', 'warn', 'delete'].includes(value)) {
-        return reply("❌ Please use: on, off, warn, or delete");
+    if (!['on', 'off', 'warn', 'delete', 'onlydelete'].includes(value)) {
+        return reply("❌ Please use: on, off, warn, delete, or onlydelete");
     }
-    userConfig.ANTI_STATUS = value === 'on' ? 'true' : value === 'off' ? 'false' : value;
+    userConfig.ANTI_STATUS = value === 'on' ? 'true' : value === 'off' ? 'false' : value === 'onlydelete' ? 'delete' : value;
     await updateUserConfig(sanitizedNumber, userConfig);
-    await reply(`✅ *Anti Group Status:* ${value.toUpperCase()}`);
+    await reply(value === 'delete' || value === 'onlydelete' ? '✅ *Anti Group Status:* DELETE ONLY\n\nGroup status will be deleted only. No warning, no removal.' : `✅ *Anti Group Status:* ${value.toUpperCase()}`);
 });
 
 
