@@ -348,47 +348,25 @@ cmd({
 ╰─────────────🎬
 🔗 *Powered By ERFAN-MD*`;
 
+        const apiPromise = getDeliriusVideoData(url);
+
         await conn.sendMessage(from, {
             image: { url: vid.thumbnail },
             caption: detailsCaption
         }, { quoted: mek });
 
-        await conn.sendMessage(from, {
+        conn.sendMessage(from, {
             react: { text: "⬇️", key: m.key }
-        });
+        }).catch(() => {});
 
-        // Patient fetch: fast response → instant use; late response → waits for it.
-        const apiData = await getDeliriusVideoData(url);
+        const apiData = await apiPromise;
         const title = apiData.title || vid.title;
         const videoDownloadUrl = apiData.download;
-
-        const videoRes = await axios.get(videoDownloadUrl, {
-            responseType: "arraybuffer",
-            timeout: 300000,
-            maxContentLength: 500 * 1024 * 1024,
-            maxBodyLength: 500 * 1024 * 1024,
-            headers: {
-                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-                "Referer": "https://www.youtube.com/",
-                "Accept": "*/*"
-            }
-        });
-
-        const videoBuffer = Buffer.from(videoRes.data);
-        const contentType = videoRes.headers?.["content-type"] || "";
-
-        if (
-            videoBuffer.length < 10000 ||
-            contentType.includes("text/html") ||
-            contentType.includes("application/json")
-        ) {
-            throw new Error("The API returned an invalid or empty video file.");
-        }
 
         const safeTitle = title.replace(/[\\/:*?"<>|]/g, "_").slice(0, 180);
 
         await conn.sendMessage(from, {
-            video: videoBuffer,
+            video: { url: videoDownloadUrl },
             mimetype: "video/mp4",
             fileName: `${safeTitle}.mp4`,
             caption: `🎬 *${title}*\n🎞️ ${apiData.format || "MP4"}\n🔗 *Powered By ERFAN-MD*`
