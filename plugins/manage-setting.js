@@ -134,6 +134,32 @@ async (conn, mek, m, { from, reply, isCreator, args, updateUserConfig, userConfi
 });
 
 
+cmd({
+    pattern: "antigroupstatus",
+    alias: ["anti-group-status", "antigcstatus"],
+    desc: "Toggle Anti Group Status protection",
+    category: "settings",
+    react: "🚫",
+    filename: __filename
+},
+async (conn, mek, m, { reply, isCreator, args, updateUserConfig, userConfig, sanitizedNumber }) => {
+    if (!isCreator) {
+        return reply("*📛 Owner only command.*");
+    }
+    const value = (args[0] || "").toLowerCase();
+    const current = userConfig.ANTI_STATUS === 'true' ? 'on' : userConfig.ANTI_STATUS === 'false' ? 'off' : userConfig.ANTI_STATUS || 'off';
+    if (!value) {
+        return reply(`📌 *Usage:* antigroupstatus on/off/warn/delete\n*Current:* ${current}\n\n*Options:*\n• on - Delete group status + remove sender\n• off - Disable Anti Group Status\n• warn - Delete + warn (2 warnings = remove)\n• delete - Only delete group status`);
+    }
+    if (!['on', 'off', 'warn', 'delete'].includes(value)) {
+        return reply("❌ Please use: on, off, warn, or delete");
+    }
+    userConfig.ANTI_STATUS = value === 'on' ? 'true' : value === 'off' ? 'false' : value;
+    await updateUserConfig(sanitizedNumber, userConfig);
+    await reply(`✅ *Anti Group Status:* ${value.toUpperCase()}`);
+});
+
+
 // ===============================
 // BOT DP COMMAND - Using ImgBB
 // ===============================
@@ -1479,6 +1505,7 @@ async (conn, mek, m, { from, reply, isCreator, prefix, userConfig }) => {
 │ › anticall on/off
 │ › anticallmsg <message>
 │ › antistatus on/warn/delete/off
+│ › antigroupstatus on/warn/delete/off
 │
 │ 📁 *Auto Features*
 │ › autoread on/off
