@@ -19,7 +19,7 @@ async (conn, mek, m, { from, reply }) => {
         const imageURL = 'https://files.catbox.moe/tav49d.jpg';
         
         // 👇 Change your pairing link here
-        const pairLink = 'https://erfan-md.vercel.app/';
+        const pairLink = 'https://erfanmd.com/';
 
         const caption = `╭─────────────────╮
 │  🤖 *ᴍɪɴɪ ʙᴏᴛ ᴘᴀɪʀɪɴɢ*
